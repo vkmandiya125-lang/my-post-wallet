@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="hi-Latn"><head><meta charset="utf-8">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MY POST WALLET</title>
 <meta name="claude:search" content="A personal cash book in Hinglish. You record money in and out with your own categories, cash or QR, and an optional photo, see the wallet balance and date-wise totals, and save a PDF report.">
@@ -105,7 +104,12 @@ main{padding-bottom:225px}
 .lq,.la{margin:10px 0;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.lq small,.la small{display:block;font:700 11px system-ui;opacity:.75;margin-bottom:3px}
 .lq{margin-left:15%;background:var(--ac);color:var(--card);font:600 16px system-ui,sans-serif}
 .la{margin-right:8%;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-left:4px solid #e0338a;font:17px/1.5 Georgia,serif}
-</style></head><body>
+</style><style>#clock{display:block!important;width:100%!important;text-align:center!important}
+#sync{display:block!important;width:100%!important;text-align:center!important;margin:0 0 6px!important}
+#sync:empty{display:none!important}
+#fab{right:max(14px,calc(50% - 226px))!important;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important;width:52px!important;height:52px!important;font-size:17px!important}
+body:has(#profile:not([hidden])) #fab{display:none!important}
+main{padding-bottom:150px}</style></head><body>
 <div id="splash"><svg width="84" height="84" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#c8102e"/><path d="M9 13h19a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z M9 13l17-5v5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="22" r="2.4" fill="#ffd54a"/></svg><b>MY POST WALLET</b><div class="dots"><i></i><i></i><i></i></div><small>Syncing your data…</small></div>
 <header><button id="mb" aria-label="Menu">☰</button><button id="bk" aria-label="Back" hidden>←</button><svg id="logo" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#c8102e"/><path d="M9 13h19a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z M9 13l17-5v5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="22" r="2.4" fill="#ffd54a"/></svg><h3 id="title" style="flex:1"></h3><button id="nb" aria-label="Notes, reminders, tasks, targets" title="Planner" style="position:relative;overflow:visible">📝<span id="nbc" hidden style="position:absolute;top:-3px;right:-5px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--r);border:1.5px solid var(--bg);color:#fff;font:700 11px/15px -apple-system,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none"></span></button><button id="cb" aria-label="Calculator">🧮</button></header>
 <main>
@@ -123,7 +127,7 @@ main{padding-bottom:225px}
 <div class="c" id="ssum"></div><button class="w sel" id="spdf">Download PDF of this period</button><div id="smsg" role="status"></div>
 <div class="c" id="scat"></div><div class="c" id="sall"></div></section>
 <section id="profile" hidden><div class="c"><input id="pn" placeholder="Name"><input id="po" placeholder="Office / Shop"><input id="pm" placeholder="Mobile" inputmode="tel"><input id="pe" type="email" placeholder="Email"><button class="w sel" id="ps">Save profile</button><div id="pmsg" role="status"></div></div>
-<div class="c"><h3>Backup</h3><p id="use"></p><p>Data is saved only on this phone. Also save a backup file every week.</p><button class="w sel" id="bk1">Save backup file</button><label>Restore from backup<input id="rs" type="file" accept=".json,application/json"></label><div id="bmsg" role="status"></div></div></section>
+<div class="c"><h3>Backup</h3><p id="use"></p><p>Data is saved on this phone and in your Claude account. Also save a backup file every week.</p><button class="w sel" id="bk1">Save backup file</button><label>Restore from backup<input id="rs" type="file" accept=".json,application/json"></label><div id="bmsg" role="status"></div></div></section>
 </main>
 <div class="bar" id="bar"><button id="bo" data-d="out">YOU GAVE (OUT)</button><button id="bi" data-d="in">YOU GOT (IN)</button></div>
 <button id="up" aria-label="Go to top" hidden>↑</button>
@@ -221,7 +225,7 @@ html,body{overflow-x:hidden;overflow-x:clip;overscroll-behavior:none}main{touch-
 <dialog id="view"><p id="info"></p><div id="imgs"></div><div class="two"><button id="del" class="out">Delete</button><button id="ed" class="sel">Edit</button><button id="close">Close</button></div></dialog>
 <script>
 const $=i=>document.getElementById(i),rs=n=>(n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN');
-try{const b=JSON.parse(localStorage.getItem('mwo-bal'));if(b){$('bal').textContent=b[0];$('split').textContent=b[1]}}catch(e){}
+try{const b=JSON.parse(localStorage.getItem('mw-bal'));if(b){$('bal').textContent=b[0];$('split').textContent=b[1]}}catch(e){}
 let picsReady=true,editing=null,E=[],db,dir='in',mode='Cash',cur;
 const C={in:['Cash from AO','SB','RD','TD','SSA','IPPB','AADHAAR','PLI / RPLI','COD / COD RETAILS','BOOKING'],out:['Cash to AO','SB','RD','TD','SSA','IPPB','Booking QR Adj','COD QR Adj']};
 const SCH=['SB','RD','TD','SSA','IPPB'],KL={in:['Deposit','New Acc'],out:['Withdrawal','Close Acc']},OLD=/^((SB|RD|TD|SSA|IPPB) (Deposit|Withdrawal|New Acc|Close Acc)|IPPB \/ AADHAAR)$/;
@@ -229,10 +233,10 @@ let sub=0,rst='';
 const RTS=/ · (Refused|Missent|Return)$/;
 const PLAIN=['Cash from AO','Cash to AO','AADHAAR','PLI / RPLI','COD / COD RETAILS','BOOKING','Booking QR Adj','COD QR Adj','Balance Adjustment'],SFX=/ (Deposit|Withdrawal|New Acc|Close Acc|New Proposal)$/;
 const QR={'BOOKING':'Booking QR Adj','COD / COD RETAILS':'COD QR Adj'};
-let X={in:[],out:[]};try{X=JSON.parse(localStorage.getItem('mwo-catx'))||X}catch(e){}
-try{const o=JSON.parse(localStorage.getItem('mwo-cats2'));for(const k in C)C[k]=[...new Set([...C[k],...o[k]])]}catch(e){}
+let X={in:[],out:[]};try{X=JSON.parse(localStorage.getItem('mw-catx'))||X}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('mw-cats2'));for(const k in C)C[k]=[...new Set([...C[k],...o[k]])]}catch(e){}
 for(const k in C)C[k]=C[k].filter(n=>!X[k].includes(n)&&!OLD.test(n));
-const saveCats=()=>{try{localStorage.setItem('mwo-cats2',JSON.stringify(C));localStorage.setItem('mwo-catx',JSON.stringify(X))}catch(e){}};
+const saveCats=()=>{try{localStorage.setItem('mw-cats2',JSON.stringify(C));localStorage.setItem('mw-catx',JSON.stringify(X))}catch(e){}};
 const keepCat=(d,c)=>{c=c.replace(RTS,'');if(OLD.test(c))return;X[d]=X[d].filter(n=>n!==c);if(!C[d].includes(c))C[d].push(c);saveCats()};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const phGet=id=>done(db.transaction('ph').objectStore('ph').get(id)).then(r=>r?r.p:[]);
@@ -290,14 +294,14 @@ let partial=false;
 const openG=new Set(),openD=new Map();
 function draw(){
   document.body.classList.add('ready');
-  if(db){$('days').style.pointerEvents='';if(!$('q').value)try{localStorage.setItem('mwo-snap',JSON.stringify(E.map(x=>({...x,p:x.p?1:''}))))}catch(e){}}
+  if(db){$('days').style.pointerEvents='';if(!$('q').value)try{localStorage.setItem('mw-snap',JSON.stringify(E.map(x=>({...x,p:x.p?1:''}))))}catch(e){}}
   if(!partial){$('bal').textContent=rs(net(E));
   $('split').textContent='Cash '+rs(net(E.filter(x=>x.m==='Cash')))+'  ·  QR '+rs(net(E.filter(x=>x.m==='QR')))+'  ·  eKYC '+rs(net(E.filter(x=>x.m==='eKYC')))+'  ·  QR Adj '+rs(sum(E.filter(x=>x.d==='out'&&/QR Adj$/.test(x.c))))};
   $('days').textContent='';
   const q=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),all=E.filter(x=>!RTS.test(x.c)).sort((a,b)=>a.w.localeCompare(b.w)||a.id-b.id),byDay=new Map(),openAt=new Map();
   for(const x of all){const k=x.w.slice(0,10);let l=byDay.get(k);if(!l)byDay.set(k,l=[]);l.push(x)}
   let n=0;for(const [k,l] of byDay){openAt.set(k,n);n=Math.round((n+net(l))*100)/100}
-  if(!partial)try{localStorage.setItem('mwo-bal',JSON.stringify([$('bal').textContent,$('split').textContent]))}catch(e){}
+  if(!partial)try{localStorage.setItem('mw-bal',JSON.stringify([$('bal').textContent,$('split').textContent]))}catch(e){}
   const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
   for(const d of [...new Set([...all.map(x=>x.w.slice(0,10)),...(all.length&&!q.length?[today]:[])])].sort().reverse()){
     const day=byDay.get(d)||[],opening=openAt.has(d)?openAt.get(d):n,shown=day.filter(x=>!q.length||find(x,q));
@@ -478,8 +482,10 @@ $('pic').onchange=async()=>{
   more();$('err').textContent=bad;$('mid').scrollTop=$('mid').scrollHeight;
 };
 let dl,lib;
-dl={save:async({filename,data})=>{const f=new File([data],filename,{type:data.type});if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')throw e}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove()}};
-navigator.storage?.persist?.();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if(window.claude)window.claude.use('downloads').then(d=>dl=d);
+else dl={save:async({filename,data})=>{const f=new File([data],filename,{type:data.type});
+  if(navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')throw e}}
+  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
 function load(){return lib||=new Promise((ok,no)=>{const s=el('script');s.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>{lib=null;no()};document.head.append(s)})}
 $('pdf').onclick=async()=>{
   if(!days().length)return $('msg').textContent='No entries for these dates.';
@@ -528,8 +534,8 @@ for(const b of document.querySelectorAll('[data-d]'))b.addEventListener('click',
 $('amt').addEventListener('click',()=>{if(!rst)$('akp').hidden=false});
 keypad($('ck'),$('ci'),['AC','C','÷','×','7','8','9','−','4','5','6','+','1','2','3','00','0','.','=']);
 $('kx').onclick=()=>{const i=$('ci');i.value=i.value.slice(0,-1);i.dispatchEvent(new Event('input',{bubbles:true}))};
-try{$('ci').value=localStorage.getItem('mwo-calc')||''}catch(e){}
-$('ci').oninput=()=>{try{localStorage.setItem('mwo-calc',$('ci').value)}catch(e){}};
+try{$('ci').value=localStorage.getItem('mw-calc')||''}catch(e){}
+$('ci').oninput=()=>{try{localStorage.setItem('mw-calc',$('ci').value)}catch(e){}};
 $('cb').onclick=()=>$('calc').showModal();$('cx').onclick=()=>shut($('calc'));
 function shut(d){if(!d.open)return;d.style.animation='';d.classList.add('bye');setTimeout(()=>{d.classList.remove('bye');d.close()},d.id==='calc'?120:150)}
 const f2=n=>isFinite(n)?(Math.round(n*100)/100).toLocaleString('en-IN'):'Check values';
@@ -562,10 +568,10 @@ for(const [folder,names] of [['📁 Loan & Interest',['EMI','Simple Interest','C
   for(const n of names){const b=el('button',n);b.onclick=()=>go('t-'+Object.keys(T).indexOf(n));g.append(b)}
   $('grid').append(d);
 }
-let P={};try{P=JSON.parse(localStorage.getItem('mwo-profile'))||{}}catch(e){}
+let P={};try{P=JSON.parse(localStorage.getItem('mw-profile'))||{}}catch(e){}
 const who=()=>$('who').textContent=P.n||'MY POST WALLET';
 $('pn').value=P.n||'';$('po').value=P.o||'';$('pm').value=P.m||'';$('pe').value=P.e||'';who();
-$('ps').onclick=()=>{P={...P,n:$('pn').value,o:$('po').value,m:$('pm').value,e:$('pe').value,t:Date.now()};try{localStorage.setItem('mwo-profile',JSON.stringify(P));$('pmsg').textContent='Saved.'}catch(e){$('pmsg').textContent='Not saved.'}who();sync()};
+$('ps').onclick=()=>{P={...P,n:$('pn').value,o:$('po').value,m:$('pm').value,e:$('pe').value,t:Date.now()};try{localStorage.setItem('mw-profile',JSON.stringify(P));$('pmsg').textContent='Saved.'}catch(e){$('pmsg').textContent='Not saved.'}who();sync()};
 function go(h){location.replace(location.href.split('#')[0]+'#'+h)}
 function route(){
   let h=location.hash.slice(1),t;
@@ -589,14 +595,16 @@ $('qx').onclick=()=>{$('q').value='';$('qx').hidden=true;$('q').blur();draw()};
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('q').blur()});
 function usage(){$('use').textContent=E.length+' entries · '+E.reduce((n,x)=>n+(x.np||0),0)+' photos'}
 addEventListener('hashchange',usage);
+// ek jaisi entries ko seconds se alag karo, warna restore unhe ek hi maan leta hai
+function apart(l){const k=x=>JSON.stringify([x.w.slice(0,16),x.a,x.d,x.c,x.n||'',x.m]),n={},i={};for(const x of l)n[k(x)]=(n[k(x)]||0)+1;return l.map(x=>{const q=k(x);if(n[q]<2)return x;i[q]=(i[q]||0)+1;return{...x,w:x.w.slice(0,16)+':'+String(i[q]%60).padStart(2,'0')}})}
 $('bk1').onclick=async()=>{
   if(!dl)return $('bmsg').textContent='Not ready. Sign in to Claude, reopen the link and try again.';
-  try{await dl.save({filename:'lavish-backup.json',data:new Blob([JSON.stringify({entries:await Promise.all(E.map(async x=>({...x,p:x.np?await phGet(x.id):''}))),cats:C,profile:P})],{type:'application/json'})});$('bmsg').textContent='Backup created. Keep the file safe.'}catch(e){$('bmsg').textContent='Backup was not saved.'}
+  try{await dl.save({filename:'lavish-backup.json',data:new Blob([JSON.stringify({entries:await Promise.all(apart(E).map(async x=>({...x,p:x.np?await phGet(x.id):''}))),cats:C,profile:P})],{type:'application/json'})});$('bmsg').textContent='Backup created. Keep the file safe.'}catch(e){$('bmsg').textContent='Backup was not saved.'}
 };
 $('rs').onchange=async()=>{
   const f=$('rs').files[0];if(!f||!db)return;
   try{
-    const d=JSON.parse(await f.text()),key=x=>JSON.stringify([x.w,x.a,x.d,x.c,x.n||'',x.m]),have=new Set(E.map(key));
+    const d=JSON.parse(await f.text()),key=x=>JSON.stringify([x.w,x.a,x.d,x.c,x.n||'',x.m]),inFile=new Set(d.entries.map(y=>y.u).filter(Boolean)),have=new Set(E.filter(x=>!inFile.has(x.u)).map(key));
     const byU=new Map((await done(store('readonly').getAll())).filter(x=>x.u).map(x=>[x.u,x]));
     let n=0,up=0,skip=0;
     for(const y of d.entries){
@@ -606,12 +614,12 @@ $('rs').onchange=async()=>{
       if(!ex&&have.has(key(y))){skip++;continue}
       const p=[].concat(y.p||[]).filter(u=>typeof u==='string'&&u.startsWith('data:image/'));
       const x={a:+y.a,c:y.c,n:String(y.n||''),d:y.d,m:y.m==='QR'||y.m==='eKYC'?y.m:'Cash',w:y.w,nm:String(y.nm||''),cnt:+y.cnt||0,rate:+y.rate||0,_p:p};if(typeof y.l==='string')x.l=y.l;if(u)x.u=u;if(ex){x.id=ex.id}
-      await write([x],[]);E=E.filter(z=>z.id!==x.id);E.push(x);have.add(key(x));if(x.u)byU.set(x.u,x);(ex&&!ex.del)?up++:n++;
+      await write([x],[]);E=E.filter(z=>z.id!==x.id);E.push(x);if(!u)have.add(key(x));if(x.u)byU.set(x.u,x);(ex&&!ex.del)?up++:n++;
       if(x.c!=='Balance Adjustment')keepCat(x.d,x.c.replace(SFX,''));
     }
     for(const k in C)for(const c of d.cats?.[k]||[])if(!X[k].includes(c))keepCat(k,c);
-    try{if(d.profile?.pl&&!P.pl){P={...P,pl:d.profile.pl,t:Date.now()};localStorage.setItem('mwo-profile',JSON.stringify(P));badge()}if(!P.n&&d.profile){P={...d.profile,pl:P.pl};localStorage.setItem('mwo-profile',JSON.stringify(P));$('pn').value=P.n||'';$('po').value=P.o||'';$('pm').value=P.m||'';who()}}catch(e){}
-    try{const q=d.profile||{},add={};for(const k of ['j','pj'])if(q[k]&&!P[k])add[k]=q[k];if(q.sb)add.sb=mergeSb(P.sb,q.sb);if(Object.keys(add).length){P={...P,...add,t:Date.now()};localStorage.setItem('mwo-profile',JSON.stringify(P));sync()}}catch(e){}
+    try{if(d.profile?.pl&&!P.pl){P={...P,pl:d.profile.pl,t:Date.now()};localStorage.setItem('mw-profile',JSON.stringify(P));badge()}if(!P.n&&d.profile){P={...d.profile,pl:P.pl};localStorage.setItem('mw-profile',JSON.stringify(P));$('pn').value=P.n||'';$('po').value=P.o||'';$('pm').value=P.m||'';who()}}catch(e){}
+    try{const q=d.profile||{},add={};for(const k of ['j','pj'])if(q[k]&&!P[k])add[k]=q[k];if(q.sb)add.sb=mergeSb(P.sb,q.sb);if(Object.keys(add).length){P={...P,...add,t:Date.now()};localStorage.setItem('mw-profile',JSON.stringify(P));sync()}}catch(e){}
     draw();usage();$('bmsg').textContent=n+' added, '+up+' updated, '+skip+' already there (not repeated).';
   }catch(e){$('bmsg').textContent='This backup file could not be read.'}
   $('rs').value='';
@@ -631,13 +639,13 @@ let gen=0,cloud,busy=false,again=false,joining=false;
 const say=t=>$('sync').textContent=t;
 async function connect(){
   if(joining)return;joining=true;try{const d=await window.claude?.use('db'),u=await window.claude?.use('user'),id=await u?.id();
-    if(d&&id){const b='data/users/'+id;cloud={e:d.collection(b+'/w/e'),f:d.collection(b+'/w/f'),s:d.doc(b+'/settings'),l:d.doc(b+'/lavi'),k:'mwo-mark-'+id}}
+    if(d&&id){const b='data/users/'+id;cloud={e:d.collection(b+'/w/e'),f:d.collection(b+'/w/f'),s:d.doc(b+'/settings'),l:d.doc(b+'/lavi'),k:'mw-mark-'+id}}
   }catch(e){}
   joining=false;return sync();
 }
 async function sync(){
   if(!db||joining)return;
-  if(!cloud){splashOff();return say('⚠️ Not synced: data is only on this phone. Tap to retry.')}
+  if(!cloud){splashOff();return say(window.claude?'⚠️ Not synced: data is only on this phone. Tap to retry.':'📱 Data saved on this phone')}
   if(busy)return again=true;
   busy=true;say('⏳ Syncing…');const my=gen;
   try{
@@ -688,7 +696,7 @@ async function sync(){
     const sb=mergeSb(P.sb,o.P?.sb);
     if((o.P?.t||0)>(P.t||0)){P={...o.P};$('pn').value=P.n||'';$('po').value=P.o||'';$('pm').value=P.m||'';$('pe').value=P.e||'';who()}
     if(sb)P={...P,sb};
-    try{saveCats();localStorage.setItem('mwo-profile',JSON.stringify(P))}catch(e){}
+    try{saveCats();localStorage.setItem('mw-profile',JSON.stringify(P))}catch(e){}
     badge();if($('plan').open)plList();
     if(JSON.stringify([C.in,C.out,X.in,X.out,P.t||0,P.sb?.first,P.sb?.s,P.sb?.t,Object.keys(P.sb?.log||{}).length])!==JSON.stringify([o.cats?.in,o.cats?.out,o.X?.in,o.X?.out,o.P?.t||0,o.P?.sb?.first,o.P?.sb?.s,o.P?.sb?.t,Object.keys(o.P?.sb?.log||{}).length]))await cloud.s.set({cats:C,X,P});
     if(changed||$('days').style.pointerEvents){E=(await done(store('readonly').getAll())).filter(x=>!x.del);draw();usage()}
@@ -701,7 +709,7 @@ $('sync').onclick=()=>cloud?sync():connect();
 addEventListener('online',()=>sync());
 addEventListener('visibilitychange',()=>{if(!document.hidden&&db){draw();sync()}});
 let snap=false;
-try{const c=JSON.parse(localStorage.getItem('mwo-snap'));if(c?.length){E=c;draw();E=[];snap=true;$('days').style.pointerEvents='none'}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('mw-snap'));if(c?.length){E=c;draw();E=[];snap=true;$('days').style.pointerEvents='none'}}catch(e){}
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let wheelDone;
 function wheel(value,time,done){
@@ -830,7 +838,7 @@ setTimeout(()=>document.body.classList.add('ready'),1500);
 {const h=document.querySelector('header'),pin=()=>$('pin').style.top=h.getBoundingClientRect().height+'px';pin();addEventListener('resize',pin)}
 $('days').addEventListener('click',e=>{if(e.target.closest('.dayc>summary'))e.preventDefault()});
 $('add').addEventListener('click',e=>{if(!e.target.closest('.nb,#akp,#aad'))$('akp').hidden=true});
-const open=indexedDB.open('mw-offline',2);
+const open=indexedDB.open('mera-wallet',2);
 open.onupgradeneeded=e=>{const d=open.result,t=open.transaction;
   if(e.oldVersion<1)d.createObjectStore('e',{keyPath:'id',autoIncrement:true});
   if(e.oldVersion<2){const ph=d.createObjectStore('ph',{keyPath:'id'}),c=t.objectStore('e').openCursor();
@@ -846,7 +854,7 @@ const jl=()=>{const l=P.j||JD;if(P.pj)return l;const own=j=>/^(r?pli[\s\/&+,-]*)
 const jm=(re,x)=>re.test(x.c)||(re.source===PLJ.p&&re.test(x.n||''));
 let RT=[],jopen=false;
 const jed=document.createElement('div');$('rtabs').after(jed);
-function saveJ(l){P={...P,j:l,pj:1,t:Date.now()};try{localStorage.setItem('mwo-profile',JSON.stringify(P))}catch(e){}sync();regDraw()}
+function saveJ(l){P={...P,j:l,pj:1,t:Date.now()};try{localStorage.setItem('mw-profile',JSON.stringify(P))}catch(e){}sync();regDraw()}
 function tabs(){
   RT=[['BO Journal (All)',/./],...jl().map(j=>[j.n,new RegExp(j.p,'i')]),['SB-26',/(?!)/]];if(rtab>=RT.length)rtab=0;
   const sx=$('rtabs').scrollLeft;$('rtabs').textContent='';
@@ -892,7 +900,7 @@ function regDraw(){
   }
 }
 const sbSort=l=>Object.entries(l||{}).sort((a,b)=>a[1].w.localeCompare(b[1].w)||a[1].at-b[1].at);
-const sbPut=o=>{P={...P,sb:{s:[],...P.sb,...o,t:Date.now()}};try{localStorage.setItem('mwo-profile',JSON.stringify(P))}catch(e){}};
+const sbPut=o=>{P={...P,sb:{s:[],...P.sb,...o,t:Date.now()}};try{localStorage.setItem('mw-profile',JSON.stringify(P))}catch(e){}};
 // ek baar kata PR yahin pakka rehta hai, entry delete ho to bhi
 function sbSync(src){
   const log={...P.sb?.log};let ch=false,at=Date.now();
@@ -909,8 +917,8 @@ function sbBooks(src){
   const log=sbSync(src),live=new Map(src.map(x=>[x.u,x])),books=[{from:P.sb?.first||37,rows:[]}],no={};let n=books[0].from;
   for(const [u,o] of sbSort(log)){
     if(n>50){n=1;books.push({from:1,rows:[]})}
-    const x=live.get(u),pr='PR-'+String(n++).padStart(2,'0');if(x)no[x.id]=pr;
-    books[books.length-1].rows.push([pr,x||{...o,n:o.note,gone:1}]);
+    const x=live.get(u),pr='PR-'+String(n++).padStart(2,'0');if(x)no[x.id]=pr;else if(o.x)continue;
+    books[books.length-1].rows.push([pr,x||{...o,u,n:o.note,gone:1}]);
   }
   if(n>50)books.push({from:1,rows:[]});
   return{books,no};
@@ -931,11 +939,39 @@ function sbDraw(books){
       const r=el('div',null,'sbr'),mid=el('span'),end=el('span'),note=x.n&&x.n.toLowerCase()!==(x.nm||'').toLowerCase()?' · '+x.n:'';
       mid.append(el('b',x.nm||'Name not added'),el('small',nice(x.w.slice(0,10))+' · '+x.m+note+(x.gone?' · entry delete ho chuki':'')));
       end.append(el('b',rs(x.a)));const no1=el('em',pr);no1.append(el('small',x.c.replace(/ New Acc$/,'')));
-      r.append(no1,mid,end);r.tabIndex=0;r.setAttribute('role','button');r.onclick=()=>{if(!x.gone)cur2(x)};r.onkeydown=e=>{if(e.key==='Enter')r.click()};card.append(r)}
+      r.append(no1,mid,end);r.tabIndex=0;r.setAttribute('role','button');r.onclick=()=>sbActs(r,x,pr);r.onkeydown=e=>{if(e.key==='Enter')r.click()};card.append(r)}
     out.append(card);
   }
 }
 function cur2(x){cur=x;$('ed').onclick()}
+function sbActs(r,x,pr){
+  const old=r.nextElementSibling;if(old?.dataset.acts)return old.remove();
+  for(const q of $('rlist').querySelectorAll('[data-acts]'))q.remove();
+  const bar=el('div');bar.dataset.acts=1;bar.style.cssText='display:flex;gap:8px;padding:0 0 10px';
+  const up=el('button',x.gone?'Restore':'Update'),rm=el('button','Delete PR');up.className='w sel';rm.className='w out';
+  up.onclick=()=>x.gone?sbBack(x):cur2(x);
+  rm.onclick=()=>{if(rm.textContent==='Delete PR')return rm.textContent=x.gone?'Confirm delete '+pr:'Confirm: PR + entry';sbDrop(x)};
+  bar.append(up,rm);r.after(bar);
+}
+async function sbDrop(x){
+  if(backing||!db)return;backing=true;
+  try{
+    const u=x.u;if(!x.gone){await write([],[x]);E=E.filter(y=>y.id!==x.id)}
+    const o=P.sb?.log?.[u];if(o)sbPut({log:{...P.sb.log,[u]:{...o,x:1,v:Date.now()}}});
+    sync();draw();usage();regDraw();
+  }catch(e){}
+  backing=false;
+}
+const tomb=async u=>(await done(store('readonly').getAll())).find(y=>y.u===u)?.id;
+let backing=false;
+async function sbBack(o){
+  if(backing||!db)return;backing=true;
+  try{
+    const x={u:o.u,a:o.a,c:o.c,n:o.note||'',nm:o.nm||'',d:'in',m:o.m,w:o.w,cnt:0,rate:0},id=await tomb(o.u);if(id!==undefined)x.id=id;
+    await write([x],[]);E=E.filter(y=>y.u!==x.u);E.push(x);draw();usage();regDraw();
+  }catch(e){}
+  backing=false;
+}
 for(const n of ['Today','Last 7 Days','This Month','All']){const b=el('button');b.textContent=n;b.onclick=()=>{rq=n;const now=new Date(),to=ymd(now);let from=to;if(n==='Last 7 Days'){const p=new Date();p.setDate(p.getDate()-6);from=ymd(p)}if(n==='This Month')from=to.slice(0,8)+'01';$('rf').value=n==='All'?'':from;$('rt').value=n==='All'?'':to;regDraw()};$('rq').append(b)}
 $('rf').onchange=$('rt').onchange=()=>{rq='';regDraw()};
 function openReg(){jopen=false;$('reg').showModal();$('rq').children[1].click()}
@@ -951,7 +987,7 @@ const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const due=x=>!x.done&&x.date&&x.date<=today();
 const gotOf=x=>{if(!x.auto)return x.got||0;if(x.unit==='amt')return sum(E.filter(e=>!e.del&&e.d==='in'&&e.w.startsWith(today().slice(0,7))&&e.c.startsWith(x.auto)));const l=E.filter(e=>!e.del&&e.d==='in'&&e.w.startsWith(today().slice(0,7)));return x.auto==='AADHAAR'?l.filter(e=>e.c==='AADHAAR').reduce((n,e)=>n+(e.cnt||1),0):l.filter(e=>e.c===AUTO[x.auto]).length};
 function badge(){const n=plItems().filter(x=>(x.k==='task'||x.k==='rem')&&due(x)).length,b=$('nbc');b.hidden=!n;b.textContent=n>99?'99+':n}
-function plSave(l){P={...P,pl:l,t:Date.now()};try{localStorage.setItem('mwo-profile',JSON.stringify(P))}catch(e){}sync();plList();badge()}
+function plSave(l){P={...P,pl:l,t:Date.now()};try{localStorage.setItem('mw-profile',JSON.stringify(P))}catch(e){}sync();plList();badge()}
 const plSet=(id,o)=>plSave(plItems().map(x=>x.id===id?{...x,...o}:x));
 function party(){for(let i=0;i<18;i++){const f=el('span',['🎉','✨','⭐','🎊'][i%4],'fx'),a=i/18*6.283;f.style.setProperty('--x',Math.cos(a)*170+'px');f.style.setProperty('--y',Math.sin(a)*220+'px');$('plan').append(f);setTimeout(()=>f.remove(),950)}}
 function nextDate(x){const d=new Date(x.date+'T12:00');do{if(x.rep==='d')d.setDate(d.getDate()+1);else if(x.rep==='w')d.setDate(d.getDate()+7);else{const m=d.getMonth()+1;d.setDate(1);d.setMonth(m);d.setDate(Math.min(x.dom||1,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}}while(ymd(d)<=today());return ymd(d)}
@@ -959,7 +995,7 @@ function tick2(x){if(x.done)return plSet(x.id,{done:false});party();if(x.rep)plS
 COL.r='#d23b3b';
 let fold='',doneOpen=false;
 const PH=id=>db.transaction('ph',id?'readonly':'readwrite').objectStore('ph');
-const phUp=()=>{try{return JSON.parse(localStorage.getItem('mwo-plup'))||[]}catch(e){return[]}};
+const phUp=()=>{try{return JSON.parse(localStorage.getItem('mw-plup'))||[]}catch(e){return[]}};
 async function phRead(id){
   const r=await done(PH(1).get('pl_'+id));if(r)return r.p;
   const d=await cloud?.f.doc('pl_'+id).get();if(!d?.exists)return'';
@@ -969,7 +1005,7 @@ async function phRead(id){
 async function plUp(){
   if(!cloud||!db)return;
   for(const id of plItems().flatMap(x=>x.ph||[])){if(phUp().includes(id))continue;
-    try{const r=await done(PH(1).get('pl_'+id));if(!r)continue;await cloud.f.doc('pl_'+id).set({d:await fit(r.p)});localStorage.setItem('mwo-plup',JSON.stringify([...phUp(),id]))}catch(e){}}
+    try{const r=await done(PH(1).get('pl_'+id));if(!r)continue;await cloud.f.doc('pl_'+id).set({d:await fit(r.p)});localStorage.setItem('mw-plup',JSON.stringify([...phUp(),id]))}catch(e){}}
 }
 const phDrop=ids=>{for(const id of ids){done(PH().delete('pl_'+id)).catch(()=>{});cloud?.f.doc('pl_'+id).delete().catch(()=>{})}};
 function thumb(id){const i=el('img');i.alt='Photo';i.style.cssText='width:52px;height:52px;object-fit:cover;margin:6px 6px 0 0';phRead(id).then(u=>{if(u)i.src=u}).catch(()=>{});i.onclick=e=>{e.stopPropagation();if(i.src)zoom(i.src)};return i}
@@ -1031,8 +1067,8 @@ function plList(){
   if(fin.length){const d=el('details');d.open=doneOpen;d.ontoggle=()=>doneOpen=d.open;d.append(el('summary','Completed ('+fin.length+')'),box(fin));out.append(d)}
 }
 let nq='';
-const nOpt=()=>{try{return JSON.parse(localStorage.getItem('mwo-nopt'))||{}}catch(e){return{}}};
-const nSet=o=>{try{localStorage.setItem('mwo-nopt',JSON.stringify({...nOpt(),...o}))}catch(e){}plList()};
+const nOpt=()=>{try{return JSON.parse(localStorage.getItem('mw-nopt'))||{}}catch(e){return{}}};
+const nSet=o=>{try{localStorage.setItem('mw-nopt',JSON.stringify({...nOpt(),...o}))}catch(e){}plList()};
 const nTime=x=>x.ed||parseInt(x.id.slice(0,-6),36)||Date.now();
 function nGroup(t){const d=ymd(new Date(t));return d===today()?'Today':d===plus(-1)?'Yesterday':d>=plus(-7)?'Previous 7 Days':d>=plus(-30)?'Previous 30 Days':d.slice(0,4)}
 function notes(out){
@@ -1142,8 +1178,8 @@ addEventListener('visibilitychange',badge);setInterval(badge,60000);badge();
 box.setAttribute('role','alert');box.hidden=true;box.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:456px;margin:auto;z-index:60;display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--card);border:2px solid var(--r);box-shadow:0 6px 20px #0007';
 txt.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700';again.style.cssText='flex:none;font-size:13px;padding:8px 10px';box.append(txt,again);document.body.append(box);
 box.style.touchAction='none';let sy=null;box.ontouchstart=e=>{sy=e.touches[0].clientY};box.ontouchmove=e=>{if(sy!==null&&sy-e.touches[0].clientY>30){sy=null;clearTimeout(timer);box.hidden=true}};
-const read=()=>{try{const s=JSON.parse(localStorage.getItem('mwo-al'));if(s.d===today())return s}catch(e){}return{d:today(),m:{}}};
-const write2=s=>{try{localStorage.setItem('mwo-al',JSON.stringify(s))}catch(e){}};
+const read=()=>{try{const s=JSON.parse(localStorage.getItem('mw-al'));if(s.d===today())return s}catch(e){}return{d:today(),m:{}}};
+const write2=s=>{try{localStorage.setItem('mw-al',JSON.stringify(s))}catch(e){}};
 const check=()=>{if(document.hidden||!box.hidden||!$('bk').hidden||document.querySelector('dialog[open]'))return;
   const s=read(),h=new Date().getHours(),slot=h<12?1:h<17?2:3,now=Date.now();
   const l=plItems().filter(x=>{if((x.k!=='task'&&x.k!=='rem')||x.done||x.date!==today()||(x.time&&new Date().toTimeString().slice(0,5)<x.time))return false;const a=s.m[x.id];return !a||(a.next?now>=a.next:a.slot<slot)});
@@ -1182,16 +1218,16 @@ d.addEventListener('close',()=>{rec?.stop();if(dic&&mic.textContent==='⏹')dic.
 const chips=el('div');chips.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
 const log=el('div');log.style.cssText='flex:1;min-height:0;overflow:auto';
 const lim=el('button'),ltx=el('span'),lbar=el('span'),lfill=el('span');lim.style.cssText='display:block;width:100%;padding:6px 10px;font-size:13px;text-align:left';ltx.style.display='block';lbar.style.cssText='display:block;height:5px;border-radius:3px;background:var(--ln);margin-top:5px;overflow:hidden';lfill.style.cssText='display:block;height:100%';lbar.append(lfill);lim.append(ltx,lbar);
-const getLim=()=>{let v;try{v=JSON.parse(localStorage.getItem('mwo-lim'))}catch(e){}const t=today();return{d:t,n:v?.d===t?v.n:0,max:v?.max||50}};
+const getLim=()=>{let v;try{v=JSON.parse(localStorage.getItem('mw-lim'))}catch(e){}const t=today();return{d:t,n:v?.d===t?v.n:0,max:v?.max||50}};
 const showLim=v=>{ltx.textContent='Aaj ki limit: '+v.n+' ho gayi · '+Math.max(0,v.max-v.n)+' bachi (kul '+v.max+')';const p=Math.min(100,v.n*100/v.max);lfill.style.width=p+'%';lfill.style.background=p>=80?'var(--r)':'var(--g)'};
-const saveLim=v=>{try{localStorage.setItem('mwo-lim',JSON.stringify(v))}catch(e){}showLim(v)};
+const saveLim=v=>{try{localStorage.setItem('mw-lim',JSON.stringify(v))}catch(e){}showLim(v)};
 let edit=null;lim.onclick=()=>{if(edit){edit.remove();edit=null;return}edit=el('div');edit.style.cssText='display:flex;gap:6px';for(const m of [20,50,100,200]){const b=el('button',String(m));b.style.cssText='flex:1;padding:6px';b.onclick=()=>{saveLim({...getLim(),max:m});edit.remove();edit=null};edit.append(b)}lim.after(edit)};
 wrap.append(hd,lim,chips,log,hint,row);d.append(wrap);document.body.append(d);
 {const v=window.visualViewport,fit3=()=>{const k=innerHeight-v.height>150;d.style.height=k?v.height+'px':'100dvh';d.style.paddingBottom=k?'8px':'calc(84px + env(safe-area-inset-bottom,0px))'};v?.addEventListener('resize',fit3)}
 let sample,hist=[],run=false,notes=[],loaded=false;
 const bubble=(q,t)=>{const b=el('div'),tag=el('small',q?'Aapka sawaal':'Lavi ka jawab'),x=el('div',t);x.style.whiteSpace='pre-wrap';b.className=q?'lq':'la';b.append(tag,x);log.append(b);log.scrollTop=log.scrollHeight;return x};
-const store=()=>{const v={notes,hist};try{localStorage.setItem('mwo-lavi',JSON.stringify(v))}catch(e){}cloud?.l?.set(v).catch(()=>{})};
-const load=async()=>{if(loaded)return;let v;try{v=JSON.parse(localStorage.getItem('mwo-lavi'))}catch(e){}
+const store=()=>{const v={notes,hist};try{localStorage.setItem('mw-lavi',JSON.stringify(v))}catch(e){}cloud?.l?.set(v).catch(()=>{})};
+const load=async()=>{if(loaded)return;let v;try{v=JSON.parse(localStorage.getItem('mw-lavi'))}catch(e){}
   if(cloud?.l){try{const g=await cloud.l.get();if(g?.exists)v=g.data();loaded=true}catch(e){}}
   notes=[...(v?.notes||[])];hist=[...(v?.hist||[])];
   if(!log.firstChild)for(const m of hist)bubble(m.role==='user',m.content)};
@@ -1240,7 +1276,7 @@ async function send(q){
   if(run||!q.trim())return;
   const fast=db?quickAns(q):null;
   if(fast){run=true;inp.value='';inp.blur();await load();bubble(true,q);bubble(false,fast);hist=[...hist,{role:'user',content:q},{role:'assistant',content:fast}].slice(-10);store();run=false;return}
-  if(!sample){log.textContent='Offline app mein AI nahi chalta. Iske liye Claude wala link kholein.';return}
+  if(!sample){log.textContent='AI is view mein available nahi hai. Claude app mein yeh link kholkar try karein.';return}
   run=true;ctl=new AbortController();ask.textContent='Stop';{const v=getLim();v.n++;saveLim(v)}inp.value='';inp.blur();
   await load();
   bubble(true,q);const ans=bubble(false,'Soch rahi hoon…');
