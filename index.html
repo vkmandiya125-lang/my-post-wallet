@@ -109,7 +109,9 @@ main{padding-bottom:225px}
 #sync:empty{display:none!important}
 #fab{right:max(14px,calc(50% - 226px))!important;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)!important;width:52px!important;height:52px!important;font-size:17px!important}
 body:has(#profile:not([hidden])) #fab{display:none!important}
-main{padding-bottom:150px}</style></head><body>
+main{padding-bottom:150px}
+.bar{padding-bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 18px))!important}
+#fab{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important}</style></head><body>
 <div id="splash"><svg width="84" height="84" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#c8102e"/><path d="M9 13h19a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z M9 13l17-5v5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="22" r="2.4" fill="#ffd54a"/></svg><b>MY POST WALLET</b><div class="dots"><i></i><i></i><i></i></div><small>Syncing your data…</small></div>
 <header><button id="mb" aria-label="Menu">☰</button><button id="bk" aria-label="Back" hidden>←</button><svg id="logo" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#c8102e"/><path d="M9 13h19a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z M9 13l17-5v5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="22" r="2.4" fill="#ffd54a"/></svg><h3 id="title" style="flex:1"></h3><button id="nb" aria-label="Notes, reminders, tasks, targets" title="Planner" style="position:relative;overflow:visible">📝<span id="nbc" hidden style="position:absolute;top:-3px;right:-5px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--r);border:1.5px solid var(--bg);color:#fff;font:700 11px/15px -apple-system,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none"></span></button><button id="cb" aria-label="Calculator">🧮</button></header>
 <main>
@@ -618,7 +620,7 @@ $('rs').onchange=async()=>{
       if(x.c!=='Balance Adjustment')keepCat(x.d,x.c.replace(SFX,''));
     }
     for(const k in C)for(const c of d.cats?.[k]||[])if(!X[k].includes(c))keepCat(k,c);
-    try{if(d.profile?.pl&&!P.pl){P={...P,pl:d.profile.pl,t:Date.now()};localStorage.setItem('mw-profile',JSON.stringify(P));badge()}if(!P.n&&d.profile){P={...d.profile,pl:P.pl};localStorage.setItem('mw-profile',JSON.stringify(P));$('pn').value=P.n||'';$('po').value=P.o||'';$('pm').value=P.m||'';who()}}catch(e){}
+    try{const q=d.profile||{},add={};for(const k of ['n','o','m','e','pl'])if(q[k]&&!P[k])add[k]=q[k];if(Object.keys(add).length){P={...P,...add,t:Date.now()};localStorage.setItem('mw-profile',JSON.stringify(P));$('pn').value=P.n||'';$('po').value=P.o||'';$('pm').value=P.m||'';$('pe').value=P.e||'';who();badge();sync()}}catch(e){}
     try{const q=d.profile||{},add={};for(const k of ['j','pj'])if(q[k]&&!P[k])add[k]=q[k];if(q.sb)add.sb=mergeSb(P.sb,q.sb);if(Object.keys(add).length){P={...P,...add,t:Date.now()};localStorage.setItem('mw-profile',JSON.stringify(P));sync()}}catch(e){}
     draw();usage();$('bmsg').textContent=n+' added, '+up+' updated, '+skip+' already there (not repeated).';
   }catch(e){$('bmsg').textContent='This backup file could not be read.'}
