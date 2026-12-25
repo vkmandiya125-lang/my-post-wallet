@@ -1311,4 +1311,18 @@ line.style.cssText='display:flex;gap:8px;align-items:stretch';box.before(line);b
 b.type='button';b.id='qask';b.textContent='Ask';b.onclick=()=>document.getElementById('fab')?.click();line.append(box,b)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<style id="ui-reach">
+#wcard .big{font-size:42px!important;font-weight:800;line-height:1.15}
+#days#days .dh h3{font-size:13px!important;color:var(--mu)!important}#days#days .dh span{font-size:12px!important}
+#days#days .row,#days#days .row>span{font-size:15px!important;font-weight:500}
+#days#days .row b{font-size:18px!important;font-weight:700}#days#days .row small{font-size:11px!important;font-weight:400}
+#days#days .row{padding:2px 0!important;line-height:1.2}#days#days .c{padding:7px 12px;margin:5px 0}
+#days#days .opn,#days#days .opn *,#days#days .tot,#days#days .tot b{font-size:15px!important}#days#days .tot{margin-bottom:2px}
+#add#add{height:100dvh!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 4px)!important}
+#add#add>div:first-child{margin-top:auto}
+#add#add:has(input:focus:not(#amt):not([type=file]):not([type=datetime-local]))>div:first-child{margin-top:0}
+#add#add>#mid{min-height:130px!important}
+#add#add #akp{gap:7px}#add#add #akp button{height:min(60px,7.3vh);font-size:27px}
+#add#add #akp button:nth-child(12){height:auto;font-size:40px}
+</style>
 </body></html>
