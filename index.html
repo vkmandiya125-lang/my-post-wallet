@@ -1218,7 +1218,7 @@ const showLim=v=>{ltx.textContent='Aaj ki limit: '+v.n+' ho gayi · '+Math.max(0
 const saveLim=v=>{try{localStorage.setItem('mw-lim',JSON.stringify(v))}catch(e){}showLim(v)};
 let edit=null;lim.onclick=()=>{if(edit){edit.remove();edit=null;return}edit=el('div');edit.style.cssText='display:flex;gap:6px';for(const m of [20,50,100,200]){const b=el('button',String(m));b.style.cssText='flex:1;padding:6px';b.onclick=()=>{saveLim({...getLim(),max:m});edit.remove();edit=null};edit.append(b)}lim.after(edit)};
 wrap.append(hd,lim,chips,log,hint,row);d.append(wrap);document.body.append(d);
-{const v=window.visualViewport,fit3=()=>{const k=innerHeight-v.height>150;d.style.height=k?v.height+'px':'100dvh';d.style.paddingBottom=k?'8px':'calc(84px + env(safe-area-inset-bottom,0px))'};v?.addEventListener('resize',fit3)}
+{const v=window.visualViewport;let H=innerHeight;const fit3=()=>{if(!v||!d.open)return;H=Math.max(H,innerHeight);const k=document.activeElement===inp&&H-v.height>150;d.style.height=k?v.height+'px':'100dvh';d.style.marginTop=k?v.offsetTop+'px':'0';d.style.paddingTop=k?'6px':'calc(env(safe-area-inset-top,0px) + 10px)';d.style.paddingBottom=k?'6px':'calc(84px + env(safe-area-inset-bottom,0px))';chips.hidden=k;chips.style.display=k?'none':'grid'};v?.addEventListener('resize',fit3);v?.addEventListener('scroll',fit3);inp.addEventListener('focus',()=>setTimeout(fit3,350));inp.addEventListener('blur',()=>setTimeout(fit3,100))}
 let sample,hist=[],run=false,notes=[],loaded=false;
 const bubble=(q,t)=>{const b=el('div'),tag=el('small',q?'Aapka sawaal':'Lavi ka jawab'),x=el('div',t);x.style.whiteSpace='pre-wrap';b.className=q?'lq':'la';b.append(tag,x);log.append(b);log.scrollTop=log.scrollHeight;return x};
 const store=()=>{const v={notes,hist};try{localStorage.setItem('mw-lavi',JSON.stringify(v))}catch(e){}cloud?.l?.set(v).catch(()=>{})};
@@ -1266,10 +1266,40 @@ const quickAns=q=>{const s=q.toLowerCase().replace(/[?.!,]/g,' ').replace(/\s+/g
   if(w.includes('7'))return report(shift(6),t,'Pichhle 7 din');
   if(w.includes('mah')||w.includes('month'))return report(t.slice(0,8)+'01',t,'Is mahine ka hisab');
   return report(t,t,'Aaj ka hisab')};
+const help='Upar ke button dabaiye, ya likhiye: "7 din booking", "kal out", "aakhri 5", "bada in", ya koi naam.';
+const line=x=>nice(day(x))+' · '+x.c+(x.n?' · '+x.n:'')+' · '+(x.d==='in'?'+':'−')+'₹'+x.a;
+const local=q=>{let s=q.toLowerCase().replace(/[?.!,]/g,' ').replace(/\s+/g,' ').trim();
+  if(/^(hi|hii+|hello|hey|namaste|help)$/.test(s))return 'Namaste! '+help;
+  if(/dikkat|problem/.test(s))return problems().join('\n')||'Hisab mein koi dikkat nahi mili.';
+  const t=today(),month=t.slice(0,8)+'01';let f=null,to=t,title='',m;
+  if(m=s.match(/(\d+) ?din/)){f=shift(Math.max(0,+m[1]-1));title='Pichhle '+m[1]+' din'}
+  else if(/parso/.test(s)){f=to=shift(2);title='Parso'}
+  else if(/\bkal\b/.test(s)){f=to=shift(1);title='Kal'}
+  else if(/aaj|today/.test(s)){f=t;title='Aaj'}
+  else if(/pich+h?l[ae] mah/.test(s)){to=new Date(Date.parse(month)-864e5).toISOString().slice(0,10);f=to.slice(0,8)+'01';title='Pichhla mahina'}
+  else if(/mahin|month/.test(s)){f=month;title='Is mahina'}
+  else if(/saal|year/.test(s)){f=t.slice(0,4)+'-01-01';title='Is saal'}
+  let l=E.filter(x=>!f||(day(x)>=f&&day(x)<=to));
+  const key=[...new Set(E.map(x=>String(x.c).toLowerCase()))].filter(c=>c&&s.includes(c)).sort((a,b)=>b.length-a.length)[0]||['cash to ao','cash from ao','booking','cod','qr','withdraw','deposit'].find(k=>s.includes(k));
+  if(key){l=l.filter(x=>String(x.c).toLowerCase().includes(key));s=s.replace(key,' ')}
+  const dir=/\b(in|jama|aaya)\b/.test(s)?'in':/\b(out|diya|kharch|nikasi)\b/.test(s)?'out':null;
+  if(dir)l=l.filter(x=>x.d===dir);
+  const head=[title,key&&key.toUpperCase(),dir&&dir.toUpperCase()].filter(Boolean).join(' · ');
+  const list=(a,h)=>a.length?h+'\n'+a.map(line).join('\n'):h+'\nKoi entry nahi.';
+  const newest=[...l].sort((a,b)=>b.w.localeCompare(a.w));
+  if(/balance/.test(s))return 'Wallet balance: ₹'+net(E);
+  if(m=s.match(/a+kh?ri ?(\d*)|last ?(\d*)/))return list(newest.slice(0,+(m[1]||m[2])||5),'Aakhri entries'+(head?' · '+head:''));
+  if(/bad[ai]/.test(s))return list([...l].sort((a,b)=>b.a-a.a).slice(0,3),'Sabse badi 3'+(head?' · '+head:''));
+  if(/average|ausat/.test(s)){const n=new Set(l.map(day)).size||1;return (head||'Ab tak')+'\nRoz IN: ₹'+Math.round(sum(l.filter(x=>x.d==='in'))/n)+'\nRoz OUT: ₹'+Math.round(sum(l.filter(x=>x.d==='out'))/n)}
+  if(/entr/.test(s))return list(newest,(head||'Sab')+' ('+l.length+' entry)');
+  if(key||dir)return list(newest.slice(0,30),(head||'Ab tak')+'\nKul: ₹'+sum(l)+' ('+l.length+' entry)');
+  if(f||/category/.test(s))return report(f||month,to,title||'Is mahina');
+  const hit=s?E.filter(x=>(x.c+' '+(x.n||'')+' '+(x.nm||'')).toLowerCase().includes(s)):[];
+  return hit.length?list(hit.slice(-20).reverse(),'"'+s+'" · IN ₹'+sum(hit.filter(x=>x.d==='in'))+' · OUT ₹'+sum(hit.filter(x=>x.d==='out'))):null};
 let ctl;
 async function send(q){
   if(run||!q.trim())return;
-  const fast=db?quickAns(q):null;
+  const fast=db?(quickAns(q)||(sample?null:local(q)||'Yeh samajh nahi aaya. '+help)):null;
   if(fast){run=true;inp.value='';inp.blur();await load();bubble(true,q);bubble(false,fast);hist=[...hist,{role:'user',content:q},{role:'assistant',content:fast}].slice(-10);store();run=false;return}
   if(!sample){log.textContent='AI is view mein available nahi hai. Claude app mein yeh link kholkar try karein.';return}
   run=true;ctl=new AbortController();ask.textContent='Stop';{const v=getLim();v.n++;saveLim(v)}inp.value='';inp.blur();
@@ -1287,8 +1317,9 @@ async function send(q){
   catch(e){hist.pop();ans.textContent=e.code==='cancelled'?(e.text||'Rok diya.'):e.code==='rate_limited'?'Abhi limit ho gayi hai, thodi der baad try karein.':e.code==='not_granted'?'AI ki permission nahi mili.':'Jawab nahi aa paya. Internet check karke dobara try karein.'}
   run=false;ask.textContent='Ask'}
 ask.onclick=()=>run?ctl?.abort():send(inp.value);inp.onkeydown=e=>{if(e.key==='Enter')send(inp.value)};
-for(const [n,q] of [['Meri dikkatein','Mere hisab ka analysis karo aur batao kahan dikkat aa rahi hai aur kaise theek karun.'],['Balance','Balance'],['Aaj ka hisab','Aaj ka hisab'],['Kal','Kal ka hisab'],['7 din','7 din ka hisab'],['Is mahina','Is mahine ka hisab']]){const b=el('button',n);b.style.cssText='font-size:14px;padding:8px 10px';b.onclick=()=>send(q);chips.append(b)}
-const open=()=>{showLim(getLim());d.showModal();load().then(()=>log.scrollTop=log.scrollHeight)};
+chips.style.cssText='display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:max-content;gap:6px;overflow-x:auto;flex:none';
+for(const n of ['Balance','Aaj ka hisab','Kal ka hisab','Parso ka hisab','7 din ka hisab','15 din ka hisab','30 din ka hisab','Is mahina','Pichhla mahina','Is saal','Aaj IN','Aaj OUT','Aaj ki entries','7 din IN','7 din OUT','Is mahina IN','Is mahina OUT','Aakhri 5','Aakhri 10','Bada IN','Bada OUT','Booking aaj','Booking is mahina','COD is mahina','Cash to AO is mahina','Cash from AO is mahina','QR is mahina','Roz ka average is mahina','Meri dikkatein']){const b=el('button',n);b.style.cssText='font-size:14px;padding:8px 10px';b.onclick=()=>{const r=local(n);if(!db||!r)return send(n);load().then(()=>{bubble(true,n);bubble(false,r)})};chips.append(b)}
+const open=()=>{showLim(getLim());lim.hidden=!sample;lim.style.display=sample?'block':'none';d.showModal();load().then(()=>log.scrollTop=log.scrollHeight)};
 const mb=el('button','Lavi AI');mb.onclick=()=>{$('side').close();open()};
 const fab=el('button','Lavi');fab.className='lav';fab.id='fab';fab.setAttribute('aria-label','Lavi AI kholo');fab.onclick=open;document.body.append(fab);$('side').insertBefore(mb,$('side').querySelector('[data-go]'));
 (async()=>{try{sample=await window.claude?.use('sample')}catch(e){}})();}
