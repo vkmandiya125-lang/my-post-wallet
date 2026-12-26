@@ -131,12 +131,12 @@ main{padding-bottom:225px}
 <button id="up" aria-label="Go to top" hidden>↑</button>
 <dialog id="side"><div style="display:flex;align-items:center;gap:8px"><h3 id="who" style="flex:1;margin:0;min-width:0;overflow-wrap:anywhere"></h3><button id="sx" aria-label="Close menu" style="width:auto;margin:0;border:0;background:none;font-size:28px;padding:4px 12px;text-align:center">×</button></div><button data-go="home">Home</button><button data-go="stats">Details</button><button data-go="report">PDF Report</button><button data-go="tools">Tools</button><button data-go="profile">My Profile</button><button data-go="purge">Delete entries</button></dialog>
 <dialog id="add"><div style="display:flex;gap:10px;align-items:center"><button id="cancel" aria-label="Back">←</button><h3 id="head" style="flex:1;min-width:0"></h3><button type="button" id="eclose">Close</button></div>
-<div class="nb"><input id="amt" inputmode="none" placeholder="Enter amount ₹" aria-label="Amount"><button type="button" class="nx" id="ax" aria-label="Delete last digit">✕</button></div>
-<div id="mid"><div id="err" class="out" role="alert"></div><button type="button" id="catb" class="w"></button>
+<div class="nb"><input id="amt" inputmode="none" placeholder="Enter amount ₹" aria-label="Amount"><button type="button" class="nx" id="ax" aria-label="Delete last digit">✕</button><div id="catw"><button type="button" id="catb" tabindex="-1" aria-hidden="true"></button><select id="cat" aria-label="Category"></select></div></div>
+<div id="mid"><div id="err" class="out" role="alert"></div>
 <div id="rts" hidden></div>
 <div class="two" id="aad" hidden><input id="acnt" inputmode="none" placeholder="No. of Aadhaar Updated" aria-label="No. of Aadhaar Updated"><input id="arate" inputmode="none" placeholder="Amount per Aadhaar ₹" aria-label="Amount per Aadhaar"></div>
-<div id="more" hidden><div id="kr"><div class="two" id="kind" style="display:none"><button type="button"></button><button type="button"></button></div><div class="two" id="mode"><button data-m="Cash">Cash</button><button data-m="QR">QR</button><button data-m="eKYC">eKYC</button></div></div><select id="cat" aria-label="Category" hidden></select><input id="new" placeholder="New category name" enterkeyhint="done" hidden>
-<div id="ff"><input id="nm" placeholder="Account holder name" enterkeyhint="done" style="display:none"><label class="box"><span id="dt"></span><input id="when" type="datetime-local" aria-label="Date and time"></label>
+<div id="more" hidden><div id="kr"><div class="two" id="kind" style="display:none"><button type="button"></button><button type="button"></button></div><div class="two" id="mode"><button data-m="Cash">Cash</button><button data-m="QR">QR</button><button data-m="eKYC">eKYC</button></div><div id="modeb"><span></span><i>▾</i><select id="modesel" aria-label="Payment mode"></select></div></div><input id="new" placeholder="New category name" enterkeyhint="done" hidden>
+<div id="ff"><input id="nm" placeholder="Name (optional)" enterkeyhint="done"><label class="box"><span id="dt"></span><input id="when" type="datetime-local" aria-label="Date and time"></label>
 <input id="note" placeholder="Details (optional)" enterkeyhint="done">
 <label class="box"><span id="pl">📷 Attach bills</span><input id="pic" type="file" accept="image/*" multiple aria-label="Attach photos"></label></div>
 <div id="thumbs"></div>
@@ -352,11 +352,13 @@ function fill(v){
   $('cat').textContent='';
   for(const n of C[dir])$('cat').append(new Option(n,n));
   if(v&&!C[dir].includes(v))$('cat').append(new Option(v,v));
-  $('cat').append(new Option('+ Create new','__new'));
+  $('cat').append(new Option('+ Create new','__new'),new Option('Delete a category…','__manage'));
   if(v)$('cat').value=v;$('new').hidden=$('cat').value!=='__new';
   catLabel();
 }
-function setMode(m){mode=m;for(const b of $('mode').children)b.className=b.dataset.m===m?'sel':''}
+function setMode(m){mode=m;for(const b of $('mode').children)b.className=b.dataset.m===m?'sel':'';modeLabel()}
+function modeLabel(){$('modeb').firstChild.textContent=mode;$('modeb').hidden=$('mode').style.display==='none';$('modesel').replaceChildren(...[...$('mode').children].filter(x=>!x.hidden).map(x=>new Option(x.dataset.m)));$('modesel').value=mode}
+$('modesel').onchange=()=>setMode($('modesel').value);
 for(const b of $('mode').children)b.onclick=()=>setMode(b.dataset.m);
 for(const b of document.querySelectorAll('[data-d]'))b.onclick=()=>{
   if(!db)return;editing=null;$('edel').hidden=true;dir=b.dataset.d;
@@ -375,7 +377,6 @@ const kind=()=>{
   const c=catName(),t=ftype(c),on=!!$('cat').value&&kinds(t),aad=t==='aad',was=!$('aad').hidden;
   if(!kinds(t))sub=0;
   $('kind').style.display=on?'':'none';
-  $('nm').style.display=on&&dir==='in'&&(t==='sch'||sub)?'':'none';
   [...$('kind').children].forEach((b,i)=>{b.textContent=t==='pli'&&i?'New Proposal':KL[dir][i]==='New Acc'?'New Account':KL[dir][i];b.className=i===sub?'sel':''});
   let ok=['Cash','QR','eKYC'];
   if(t==='ao'||t==='aad'||t==='pli')ok=['Cash'];
@@ -388,7 +389,7 @@ const kind=()=>{
   const cod=dir==='in'&&c==='COD / COD RETAILS';$('rts').hidden=!cod;
   if(rst&&!cod){rst='';$('amt').value='';more()}
   [...$('rts').children].forEach(b=>b.className=b.dataset.r===rst?'sel':'');
-  $('mode').style.display=rst?'none':'';
+  $('mode').style.display=rst?'none':'';modeLabel();
   if(rst){setMode('Cash');$('amt').value='0';$('more').hidden=false;$('akp').hidden=true}
   $('aad').hidden=!aad;$('amt').readOnly=aad||!!rst;
   if(aad){if(!was){act=$('acnt');$('akp').hidden=false}aadSum()}else{act=$('amt');if(was)more()}
@@ -397,8 +398,9 @@ const kind=()=>{
 $('new').oninput=kind;
 for(const [v,t] of [['','Delivered'],['Refused','Refused'],['Missent','Missent'],['Return','Return']]){const b=el('button',t);b.type='button';b.dataset.r=v;b.onclick=()=>{const was=rst;rst=v;if(was&&!v){$('amt').value='';$('akp').hidden=false}kind();more()};$('rts').append(b)}
 for(const i of [$('acnt'),$('arate')]){i.oninput=aadSum;i.onfocus=i.onclick=()=>{act=i;$('akp').hidden=false}}
-const catLabel=()=>{$('catb').textContent=($('cat').value==='__new'?'+ New category':$('cat').value||'Select category')+'  ▾';kind()};
-$('cat').onchange=()=>{sub=0;$('new').hidden=$('cat').value!=='__new';catLabel();if(!$('amt').value)$('akp').hidden=false};
+const catLabel=()=>{$('catb').textContent=($('cat').value==='__new'?'+ New':$('cat').value||'Category')+' ▾';kind()};
+let lastCat='';$('cat').onfocus=()=>lastCat=$('cat').value;
+$('cat').onchange=()=>{if($('cat').value==='__manage'){$('cat').value=lastCat||C[dir][0]||'__new';catList();$('catd').showModal();return}lastCat=$('cat').value;sub=0;$('new').hidden=$('cat').value!=='__new';catLabel();if(!$('amt').value)$('akp').hidden=false};
 function catRow(name,onPick,onDel){
   const r=el('div',null,'row crow'),b=el('span',name);r.append(b);let sx=null,moved=false,del=null;
   if(onDel){del=el('button','Delete','rm');del.hidden=true;r.append(del);del.onclick=e=>{e.stopPropagation();onDel()};del.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});del.addEventListener('touchend',e=>{e.preventDefault();e.stopPropagation();onDel()})}
@@ -432,7 +434,7 @@ $('save').onclick=async()=>{
   $('save').disabled=true;
   try{
     c=c.replace(SFX,'');
-    const x={a,c:!kinds(t)?c:t==='pli'?(sub?c+' New Proposal':c):sub||!PLAIN.includes(c)?c+' '+KL[dir][sub]:c,n:$('note').value.trim(),nm:$('nm').style.display==='none'?(editing&&editing.nm)||'':$('nm').value.trim(),d:dir,m:mode,w:$('when').value,_p:[...pics]};
+    const x={a,c:!kinds(t)?c:t==='pli'?(sub?c+' New Proposal':c):sub||!PLAIN.includes(c)?c+' '+KL[dir][sub]:c,n:$('note').value.trim(),nm:$('nm').value.trim(),d:dir,m:mode,w:$('when').value,_p:[...pics]};
     if(editing&&!picsReady){$('err').textContent='Photos are loading, wait a moment.';$('save').disabled=false;return}
     if(t==='aad'){x.cnt=calc($('acnt').value);x.rate=calc($('arate').value)}
     if(rst)x.c=c+' · '+rst;
@@ -1355,5 +1357,32 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 #add#add>#mid{min-height:130px!important}
 #add#add #akp{gap:7px}#add#add #akp button{height:min(60px,7.3vh);font-size:27px}
 #add#add #akp button:nth-child(12){height:auto;font-size:40px}
+</style>
+<style id="new-form">
+#add#add .nb{display:flex;gap:6px;align-items:center}
+#add#add #amt{flex:2;width:0;min-width:0;padding-right:40px!important}
+#add#add #ax{right:calc((100% - 6px)/3 + 10px)}
+#catw{flex:1;min-width:0;position:relative;align-self:stretch;display:flex}
+#add#add #catb{width:100%;margin:0;padding:0 6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#add#add #cat,#add#add #modesel{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none}
+#add#add #kr{flex-direction:row;gap:5px}
+#add#add #kind:not([style*=none]){display:contents!important}
+#add#add #kr button{flex:1 1 0;min-width:0;width:auto;padding-inline:0!important;font-size:13px;white-space:nowrap}
+#add#add #mode#mode{display:none!important}
+#modeb{position:relative;flex:0 0 calc((100% - 10px)/3);margin-left:auto;box-sizing:border-box;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border:1px solid var(--ln);border-radius:9px;background:var(--card);font-weight:600;font-size:14px}
+#modeb[hidden]{display:none}#modeb i{font-style:normal}
+#add#add #ff{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px;margin:8px 0}
+select{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+#add#add #save{margin-top:12px}#add#add #edel{margin-top:16px}
+#add#add:has(#akp:not([hidden])) #thumbs:not(:empty){display:flex!important;flex-wrap:nowrap;overflow-x:auto;min-height:44px}
+#side#side#side::backdrop,#calc#calc#calc::backdrop{background:rgba(0,0,0,.18)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#reg#reg :is(.dc,.sb,.sbr,.l,button,input){box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#reg#reg #rlist>*{animation:none!important;content-visibility:auto;contain-intrinsic-size:auto 160px}
+#reg#reg :is(.sbr,.l[role=button]){transition:none!important;transform:none!important}
+@media(max-height:750px){
+#add#add .box,#add#add #mid #ff>*,#modeb{min-height:40px}
+#add#add #akp{gap:5px}#add#add #akp button{height:6.4vh;font-size:23px}#add#add #akp button:nth-child(12){height:auto}
+#add#add #save{margin-top:8px}#add#add #edel{margin-top:10px}
+}
 </style>
 </body></html>
